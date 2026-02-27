@@ -1,0 +1,32 @@
+services:
+  n8n:
+    image: docker.io/tofilagman/tofilagman-n8n
+    restart: unless-stopped
+    pull_policy: always
+    depends_on:
+      - n8n-rabbitmq
+    ports:
+      - 8000:8080
+    environment:
+      - N8N_PORT=8080
+      - NODE_ENV=production
+      - N8N_RUNNERS_ENABLED=true
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_PROTOCOL=http
+      - N8N_SECURE_COOKIE=false
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_HOST=172.17.0.1
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_DATABASE=n8n
+      - DB_POSTGRESDB_USER=postgres
+      - DB_POSTGRESDB_PASSWORD=postgres
+      - NODE_FUNCTION_ALLOW_EXTERNAL=*
+  n8n-rabbitmq:
+    container_name: "n8n-rabbitmq"
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      - RABBITMQ_DEFAULT_USER=rabbitmq
+      - RABBITMQ_DEFAULT_PASS=rabbitmq
+    ports:
+      - "5675:5672"
+      - "15675:15672"

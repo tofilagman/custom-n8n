@@ -1,0 +1,56 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    restart: unless-stopped
+    depends_on:
+      - n8n-db
+      - n8n-rabbitmq
+    ports:
+      - 8080:8080
+    environment:
+      - N8N_PORT=8080
+      - NODE_ENV=production
+      - N8N_RUNNERS_ENABLED=true
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_HOST=pdf-app.optimasolutions.io
+      - N8N_PROTOCOL=https
+      - N8N_SECURE_COOKIE=true
+      - N8N_SSL_CERT=/opt/custom-certificates/fullchain2.pem
+      - N8N_SSL_KEY=/opt/custom-certificates/privkey.pem
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_HOST=172.17.0.1
+      - DB_POSTGRESDB_PORT=5440
+      - DB_POSTGRESDB_DATABASE=n8n
+      - DB_POSTGRESDB_USER=admin
+      - DB_POSTGRESDB_PASSWORD=dev123sql$%^
+    volumes:
+      - ./n8n_data:/home/node/.n8n
+      - ./pki:/opt/custom-certificates
+    networks:
+      - n8n-net
+  n8n-rabbitmq:
+    container_name: "n8n-rabbitmq"
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      - RABBITMQ_DEFAULT_USER=rabbitmq
+      - RABBITMQ_DEFAULT_PASS=rabbitmq
+    ports:
+      - "5675:5672"
+      - "15675:15672"
+    networks:
+      - n8n-net
+  n8n-db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      - POSTGRES_PASSWORD=dev123sql$%^
+      - POSTGRES_USER=admin
+      - POSTGRES_DB=n8n
+    ports:
+      - '5440:5432'
+    networks:
+      - n8n-net
+    volumes:
+      - ./db_data:/var/lib/postgresql/data
+networks:
+  n8n-net: {}
